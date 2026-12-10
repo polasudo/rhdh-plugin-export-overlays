@@ -158,11 +158,15 @@ jobs:
           echo "Release branch pattern: ${RELEASE_BRANCH_PATTERN}"
           echo "RELEASE_BRANCH_PATTERN=${RELEASE_BRANCH_PATTERN}" >> $GITHUB_OUTPUT
 
+  # TEST-ONLY (test/lock-drift-e2e): while the reusable workflow changes are
+  # still under review upstream, point the dispatch job at the fork branch so
+  # the e2e test exercises the new discovery. Upstream PRs keep the original
+  # redhat-developer pin.
   update-branches:
     name: Update Branches
     needs: prepare
     if: github.event_name != 'schedule'
-    uses: redhat-developer/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@main
+    uses: polasudo/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@lock-drift-discovery-main
     with:
       regexps: ${{ needs.prepare.outputs.regexps }}
       exclude-workspaces: ${{ needs.prepare.outputs.exclude-workspaces }}
@@ -301,10 +305,10 @@ jobs:
   auto-publish:
     name: Auto-publish PRs
     needs: collect-auto-publish-prs
-    if: |
-      !cancelled() &&
-      needs.collect-auto-publish-prs.result == 'success' &&
-      needs.collect-auto-publish-prs.outputs.pr-numbers != '[]'
+    # TEST-ONLY (test/lock-drift-e2e): keep the heavyweight /publish dispatch
+    # off during validation; the unchanged auto-publish machinery is verified
+    # by production runs.
+    if: false
     runs-on: ubuntu-latest
     permissions:
       actions: write
