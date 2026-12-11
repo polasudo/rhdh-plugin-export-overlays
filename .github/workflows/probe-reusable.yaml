@@ -1,0 +1,16 @@
+name: Probe reusable workflow
+on:
+  workflow_dispatch:
+jobs:
+  call:
+    uses: polasudo/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@lock-drift-discovery-main
+    with:
+      regexps: 'backstage-community-plugin-tech-radar'
+      overlay-repo: polasudo/rhdh-plugin-export-overlays
+      release-branch-pattern: '^release-2\.1$'
+      single-branch: 'release-2.1'
+      workspaces: 'tech-radar'
+      lock-drift-only: true
+    permissions:
+      contents: write
+      pull-requests: write
