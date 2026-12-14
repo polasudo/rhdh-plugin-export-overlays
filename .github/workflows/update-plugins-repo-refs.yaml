@@ -166,7 +166,7 @@ jobs:
     name: Update Branches
     needs: prepare
     if: github.event_name != 'schedule'
-    uses: polasudo/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@lock-drift-discovery-main
+    uses: polasudo/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@lock-drift-test
     with:
       regexps: ${{ needs.prepare.outputs.regexps }}
       exclude-workspaces: ${{ needs.prepare.outputs.exclude-workspaces }}
@@ -222,7 +222,7 @@ jobs:
     # TEST-ONLY (test/lock-drift-e2e): same reason as update-branches —
     # upstream utils@main does not declare lock-drift-only until the mirror
     # lands there. Production keeps the redhat-developer pin.
-    uses: polasudo/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@lock-drift-discovery-main
+    uses: polasudo/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@lock-drift-test
     with:
       regexps: ${{ needs.prepare.outputs.regexps }}
       exclude-workspaces: ${{ needs.prepare.outputs.exclude-workspaces }}
