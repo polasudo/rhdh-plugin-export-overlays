@@ -165,7 +165,9 @@ jobs:
   update-branches:
     name: Update Branches
     needs: prepare
-    if: github.event_name != 'schedule'
+    # TEST-ONLY (test/lock-drift-e2e-3): disabled so the dispatch exercises the
+    # shipped scheduled drift job alone.
+    if: false
     uses: polasudo/rhdh-plugin-export-utils/.github/workflows/update-plugins-repo-refs.yaml@lock-drift-test-2
     with:
       regexps: ${{ needs.prepare.outputs.regexps }}
@@ -218,8 +220,10 @@ jobs:
   update-release-branches-lock-drift:
     name: Update Release 2.1 (lock drift only)
     needs: prepare
+    # TEST-ONLY (test/lock-drift-e2e-3): also fire on dispatch so the shipped
+    # scheduled job and its exact `with:` block can be validated pre-merge.
     if: >-
-      (github.event_name == 'schedule')
+      (github.event_name == 'schedule') || github.event_name == 'workflow_dispatch'
     # TEST-ONLY (test/lock-drift-e2e-2): same reason as update-branches —
     # upstream utils@main does not declare lock-drift-only until the mirror
     # lands there. Production keeps the redhat-developer pin.
@@ -323,10 +327,10 @@ jobs:
   auto-publish:
     name: Auto-publish PRs
     needs: collect-auto-publish-prs
-    # TEST-ONLY (test/lock-drift-e2e-2): keep the heavyweight /publish dispatch
-    # off during validation; the unchanged auto-publish machinery is verified
-    # by production runs.
-    if: false
+    if: |
+      !cancelled() &&
+      needs.collect-auto-publish-prs.result == 'success' &&
+      needs.collect-auto-publish-prs.outputs.pr-numbers != '[]'
     runs-on: ubuntu-latest
     permissions:
       actions: write
